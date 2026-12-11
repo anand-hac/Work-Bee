@@ -1,0 +1,11 @@
+## WorkBee project rules
+- The app renders in the browser only (`ClientOnly` in `__root.tsx`): screens depend on local time, GPS and the sign-in session.
+- Screens read and write customer data only through `src/lib/workbee/store.ts` (`useApp()`); it mirrors the database and refreshes by polling.
+- Catalogue (workers, categories) loads once into `src/lib/workbee/catalog.ts` before any screen renders; `Worker` has no phone field on purpose.
+- Job changes go through database functions (`create_job`, `cancel_job`, `ops_*`), never direct table writes, so status rules and double-booking checks hold.
+- Staff actions live in `src/lib/workbee/ops.ts` and `/ops`; they need the `admin` role in `user_roles`.
+- Signed-in screens live under `src/routes/_authenticated/`; browsing screens stay public.
+- Business rules (matching, arrival code limits, pricing, filters) are pure functions in `src/lib/workbee/*.ts`, free of React and the database client, for testing. The SQL in `ops_verify_arrival` mirrors `otp.ts`.
+- Pictures are CDN pointers in `src/assets/wb/*.asset.json`; the database stores keys resolved by `imageFor` in `images.ts`.
+- MapLibre is imported only in `components/workbee/MapView.tsx`, loaded lazily through `WbMap.tsx`; map style via `VITE_MAP_STYLE_URL`.
+- Fixed elements use the `app-fixed` utility (phone-width column).

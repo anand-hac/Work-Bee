@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuth() { return request.auth != null; }
+    function isOwner(uid) { return isAuth() && request.auth.uid == uid; }
+    function noWorkerPii() { return !('phone' in request.resource.data) && !('email' in request.resource.data) && !('pin' in request.resource.data) && !('address' in request.resource.data); }
+    function isValidWorker() {
+      return noWorkerPii()
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
+        && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 2000))
+        && (!('rating' in request.resource.data) || (request.resource.data.rating is number && request.resource.data.rating >= 0 && request.resource.data.rating <= 5))
+        && (!('verified' in request.resource.data) || request.resource.data.verified == false || (resource != null && request.resource.data.verified == resource.data.verified));
+    }
+    function isValidWorkerRating() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'reviewCount', 'updatedAt'])
+        && request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.reviewCount is int && request.resource.data.reviewCount >= 0;
+    }
+    function isJobParticipant(data) { return isAuth() && (data.customerId == request.auth.uid || data.workerId == request.auth.uid || (('offeredWorkerId' in data) && data.offeredWorkerId == request.auth.uid)); }
+    function isValidJob() {
+      return request.resource.data.workerId is string && request.resource.data.workerId.size() > 0 && request.resource.data.workerId.size() <= 128
+        && request.resource.data.status is string && request.resource.data.status.size() <= 32
+        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 2000))
+        && (!('otpHash' in request.resource.data) || request.resource.data.otpHash == null || (request.resource.data.otpHash is string && request.resource.data.otpHash.size() <= 128))
+        && (!('otpAttempts' in request.resource.data) || (request.resource.data.otpAttempts is int && request.resource.data.otpAttempts >= 0 && request.resource.data.otpAttempts <= 10));
+    }
+    function isValidReview() {
+      return request.resource.data.workerId is string && request.resource.data.workerId.size() > 0 && request.resource.data.workerId.size() <= 128
+        && request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 2000));
+    }
+    function isValidNotif() {
+      return request.resource.data.userId is string && request.resource.data.userId.size() > 0 && request.resource.data.userId.size() <= 128
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 500;
+    }
+    function isValidTicket() {
+      return request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 200
+        && request.resource.data.description is string && request.resource.data.description.size() >= 10 && request.resource.data.description.size() <= 2000
+        && (!('status' in request.resource.data) || request.resource.data.status == 'open');
+    }
+
+    match /workers/{workerId} {
+      allow read: if true;
+      allow create: if isOwner(workerId) && isValidWorker();
+      allow update: if (isOwner(workerId) && isValidWorker()) || (isAuth() && isValidWorkerRating());
+      allow delete: if isOwner(workerId);
+    }
+    match /workers_private/{workerId} { allow read, write: if isOwner(workerId); }
+    match /customers/{customerId} {
+      allow read, write: if isOwner(customerId);
+      match /jobCodes/{jobId} { allow read, write: if isOwner(customerId); }
+      match /addresses/{addressId} { allow read, write: if isOwner(customerId); }
+      match /favorites/{workerId} { allow read, write: if isOwner(customerId); }
+    }
+    match /jobs/{jobId} {
+      allow read: if isJobParticipant(resource.data);
+      allow create: if isAuth() && request.resource.data.customerId == request.auth.uid && isValidJob();
+      allow update: if isJobParticipant(resource.data) && request.resource.data.customerId == resource.data.customerId
+        && (request.auth.uid == resource.data.customerId || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['otpHash', 'otpIssuedAt']))
+        && isValidJob();
+      allow delete: if false;
+    }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuth() && request.resource.data.customerId == request.auth.uid && isValidReview();
+      allow update, delete: if false;
+    }
+    match /notifications/{notifId} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth() && request.resource.data.read == false && isValidNotif();
+      allow update: if isAuth() && resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'updatedAt']) && request.resource.data.read is bool;
+      allow delete: if false;
+    }
+    match /tickets/{ticketId} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid && isValidTicket();
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

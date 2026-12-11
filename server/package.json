@@ -1,0 +1,16 @@
+{
+  "name": "workbee-postgres-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "db:init": "node -e \"import('./db.mjs').then(m => m.ensureDatabaseAndSchema().then(() => { console.log('WorkBee PostgreSQL schema ready.'); process.exit(0); }))\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5"
+  }
+}

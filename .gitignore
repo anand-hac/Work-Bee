@@ -1,0 +1,32 @@
+# Dependencies & package caches
+node_modules/
+.pnpm-store/
+
+# Secrets & local environment files (do NOT commit .env or credentials)
+.env
+.env.*
+!.env.example
+
+# Cloud / deployment metadata
+.vercel/
+.wrangler/
+.nitro/
+.output/
+.tanstack/
+dist/
+server/uploads/
+
+# Android & Gradle build outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+**/build/
+**/.gradle/
+*.apk
+*.aab
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

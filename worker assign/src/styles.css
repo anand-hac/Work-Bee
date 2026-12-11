@@ -1,0 +1,278 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * WorkBee design system: cream canvas, white surfaces, golden accents, ink for contrast.
+ * All colors are oklch tokens; components use the semantic classes, never raw colors.
+ */
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 10px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-gold: var(--gold);
+  --color-orange: var(--orange);
+  --color-honey: var(--honey);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-soft: var(--ink-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-on-photo: var(--on-photo);
+  --color-brand-black: var(--brand-black);
+  --color-backdrop: var(--backdrop);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --shadow-glow: var(--shadow-glow);
+}
+
+:root {
+  --radius: 1.25rem;
+  /* #FFF9EC cream / #FFFFFF cards / #202020 text / #777777 secondary */
+  --background: oklch(0.985 0.018 88);
+  --foreground: oklch(0.243 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.243 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.243 0 0);
+  /* #FFC928 */
+  --primary: oklch(0.862 0.168 90);
+  --primary-foreground: oklch(0.243 0 0);
+  --secondary: oklch(0.955 0.035 88);
+  --secondary-foreground: oklch(0.243 0 0);
+  --muted: oklch(0.955 0.02 88);
+  --muted-foreground: oklch(0.52 0.005 88);
+  --accent: oklch(0.945 0.06 90);
+  --accent-foreground: oklch(0.243 0 0);
+  /* #E84D4D */
+  --destructive: oklch(0.63 0.19 24);
+  --destructive-foreground: oklch(1 0 0);
+  --danger-soft: oklch(0.95 0.035 24);
+  --border: oklch(0.925 0.02 88);
+  --input: oklch(0.925 0.02 88);
+  --ring: oklch(0.82 0.165 85);
+  /* #F6B817 / #FFA726 */
+  --gold: oklch(0.82 0.165 85);
+  --orange: oklch(0.79 0.16 68);
+  --honey: oklch(0.6 0.13 75);
+  --ink: oklch(0.243 0 0);
+  --ink-foreground: oklch(0.985 0.018 88);
+  --ink-soft: oklch(0.32 0.005 88);
+  /* #18A66A */
+  --success: oklch(0.64 0.15 158);
+  --success-soft: oklch(0.95 0.045 158);
+  --on-photo: oklch(1 0 0);
+  /* Fixed brand black: does not flip in dark mode. */
+  --brand-black: oklch(0.243 0 0);
+  --backdrop: oklch(0.95 0.035 88);
+  --chart-1: oklch(0.862 0.168 90);
+  --chart-2: oklch(0.79 0.16 68);
+  --chart-3: oklch(0.64 0.15 158);
+  --chart-4: oklch(0.6 0.13 75);
+  --chart-5: oklch(0.243 0 0);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.243 0 0);
+  --sidebar-primary: oklch(0.862 0.168 90);
+  --sidebar-primary-foreground: oklch(0.243 0 0);
+  --sidebar-accent: oklch(0.955 0.035 88);
+  --sidebar-accent-foreground: oklch(0.243 0 0);
+  --sidebar-border: oklch(0.925 0.02 88);
+  --sidebar-ring: oklch(0.82 0.165 85);
+  --gradient-honey: linear-gradient(135deg, var(--primary) 0%, var(--orange) 100%);
+  --shadow-card: 0 8px 24px -12px oklch(0.45 0.09 80 / 0.22), 0 1px 2px oklch(0.45 0.09 80 / 0.06);
+  --shadow-float: 0 18px 40px -14px oklch(0.4 0.09 80 / 0.34), 0 2px 6px oklch(0.4 0.09 80 / 0.08);
+  --shadow-glow: 0 12px 28px -10px oklch(0.82 0.165 85 / 0.75);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.185 0.008 85);
+  --foreground: oklch(0.96 0.012 88);
+  --card: oklch(0.235 0.01 85);
+  --card-foreground: oklch(0.96 0.012 88);
+  --popover: oklch(0.235 0.01 85);
+  --popover-foreground: oklch(0.96 0.012 88);
+  --primary: oklch(0.862 0.168 90);
+  --primary-foreground: oklch(0.243 0 0);
+  --secondary: oklch(0.285 0.012 85);
+  --secondary-foreground: oklch(0.96 0.012 88);
+  --muted: oklch(0.285 0.012 85);
+  --muted-foreground: oklch(0.74 0.012 88);
+  --accent: oklch(0.33 0.04 88);
+  --accent-foreground: oklch(0.96 0.012 88);
+  --destructive: oklch(0.68 0.18 24);
+  --destructive-foreground: oklch(0.185 0.008 85);
+  --danger-soft: oklch(0.3 0.06 24);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.82 0.165 85);
+  --honey: oklch(0.84 0.15 85);
+  --ink: oklch(0.96 0.012 88);
+  --ink-foreground: oklch(0.2 0.008 85);
+  --ink-soft: oklch(0.86 0.012 88);
+  --success: oklch(0.72 0.15 158);
+  --success-soft: oklch(0.3 0.05 158);
+  --backdrop: oklch(0.14 0.006 85);
+  --sidebar: oklch(0.235 0.01 85);
+  --sidebar-foreground: oklch(0.96 0.012 88);
+  --sidebar-accent: oklch(0.285 0.012 85);
+  --sidebar-accent-foreground: oklch(0.96 0.012 88);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --shadow-card: 0 8px 24px -12px oklch(0 0 0 / 0.6);
+  --shadow-float: 0 18px 40px -14px oklch(0 0 0 / 0.7);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-backdrop);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@utility bg-honey {
+  background-image: var(--gradient-honey);
+}
+
+@utility photo-scrim {
+  background-image: linear-gradient(
+    to top,
+    oklch(0.15 0 0 / 0.82) 0%,
+    oklch(0.15 0 0 / 0.35) 45%,
+    oklch(0.15 0 0 / 0) 75%
+  );
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
+}
+
+/* The app is a phone-width column; anything fixed is pinned to that column. */
+@utility app-fixed {
+  position: fixed;
+  left: 50%;
+  width: 100%;
+  max-width: 430px;
+  transform: translateX(-50%);
+}
+
+@keyframes wb-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--success) 0%, transparent);
+  }
+}
+
+@utility pulse-live {
+  animation: wb-pulse-ring 1.6s ease-out infinite;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .pulse-live {
+    animation: none;
+  }
+}
